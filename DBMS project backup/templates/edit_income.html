@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2>Edit Income</h2>
+        <p>Update the income entry details.</p>
+    </div>
+</div>
+<div class="glass-card p-4">
+    <form method="POST">
+        <div class="mb-3">
+            <label>Source</label>
+            <input name="source" type="text" class="form-control form-control-dark" value="{{ income.source }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Amount</label>
+            <input name="amount" type="number" step="0.01" class="form-control form-control-dark" value="{{ income.amount }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Date</label>
+            <input name="date" type="date" class="form-control form-control-dark" value="{{ income.date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Notes</label>
+            <textarea name="notes" class="form-control form-control-dark" rows="3">{{ income.notes }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-gradient">Update Income</button>
+        <a href="{{ url_for('income.income_list') }}" class="btn btn-outline-light ms-2">Cancel</a>
+    </form>
+</div>
+{% endblock %}

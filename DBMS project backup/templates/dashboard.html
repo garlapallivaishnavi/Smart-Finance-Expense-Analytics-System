@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2>Financial Command Center</h2>
+        <p>Premium analytics, smart notifications, and actionable money insights.</p>
+    </div>
+</div>
+<div class="row gy-4 dashboard-kpis">
+    <div class="col-12 col-md-6 col-xl">
+        <div class="glass-card stat-card stat-card-income">
+            <span class="stat-label">Total Income</span>
+            <h3>₹{{ '{:,.2f}'.format(total_income|default(0)) }}</h3>
+            <p>Revenue tracked across active streams.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="glass-card stat-card stat-card-expense">
+            <span class="stat-label">Total Expenses</span>
+            <h3>₹{{ '{:,.2f}'.format(total_expenses|default(0)) }}</h3>
+            <p>Real-time profiling of outgoing cashflows.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="glass-card stat-card stat-card-balance">
+            <span class="stat-label">Net Balance</span>
+            <h3>₹{{ '{:,.2f}'.format(net_balance|default(0)) }}</h3>
+            <p>Income minus expenses and savings contributions.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="glass-card stat-card stat-card-savings">
+            <span class="stat-label">Total Savings</span>
+            <h3>₹{{ '{:,.2f}'.format(total_savings|default(0)) }}</h3>
+            <p>Saved across all active goals.</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="glass-card stat-card health-score-card">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <span class="stat-label">Financial Health Score</span>
+                    <h3>{{ score|default(0) }}<span class="text-muted">/100</span></h3>
+                </div>
+                <span class="badge status-badge status-{{ status|lower|default('neutral') }}">{{ status|default('N/A') }}</span>
+            </div>
+            <div class="progress progress-sm mt-3">
+                <div class="progress-bar bg-gradient" role="progressbar" style="width: {{ score|default(0) }}%;"></div>
+            </div>
+            <p class="mt-3 mb-0">Calculated from savings, spending ratio, budgets and goal progress.</p>
+        </div>
+    </div>
+</div>
+<div class="row gy-4 mt-2">
+    <div class="col-12 col-xl-8">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Income vs Expense Trend</h5>
+                <span class="text-muted">Last 6 months</span>
+            </div>
+            <canvas id="incomeExpenseChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="glass-card insight-card p-4 h-100">
+            <h5>Smart Insights</h5>
+            <ul class="insight-list mt-3">
+                {% for insight in insights|default([]) %}
+                    <li><i class="fa-solid fa-lightbulb"></i>{{ insight }}</li>
+                {% else %}
+                    <li class="text-muted">No insights available yet. Continue tracking your finances for personalized insights.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="row gy-4 mt-4">
+    <div class="col-12 col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Monthly Spending Trend</h5>
+            <canvas id="expenseTrendChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Category Distribution</h5>
+            <canvas id="categoryChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+<div class="row gy-4 mt-4">
+    <div class="col-12 col-xl-7">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Active Budgets</h5>
+                <span class="text-muted">Usage alerts</span>
+            </div>
+            {% for item in budgets|default([]) %}
+                <div class="budget-row mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>{{ item.category }}</strong>
+                        <span>₹{{ '{:,.2f}'.format(item.usage|default(0)) }} / ₹{{ '{:,.2f}'.format(item.target|default(0)) }}</span>
+                    </div>
+                    <div class="progress progress-sm">
+                        <div class="progress-bar bg-{{ item.status|default('secondary') }}" style="width: {{ item.progress|default(0) }}%;"></div>
+                    </div>
+                    <div class="text-muted small mt-1">{{ item.actual_progress|default(item.progress|default(0)) }}% of budget used</div>
+                </div>
+            {% else %}
+                <p class="text-muted">No active budgets. Create one to start tracking spending.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Goal Performance</h5>
+                <span class="text-muted">Active goals: {{ active_goals|default(0) }}</span>
+            </div>
+            {% for goal in goals|default([]) %}
+                <div class="goal-item mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ goal.goal_name }}</strong>
+                            <div class="small text-muted">Due {{ goal.deadline }}</div>
+                        </div>
+                        <span>{{ (goal.progress|default(0) * 100)|round(0) }}%</span>
+                    </div>
+                    <div class="progress progress-sm">
+                        <div class="progress-bar bg-gradient" style="width: {{ goal.progress|default(0) * 100 }}%;"></div>
+                    </div>
+                    <div class="text-muted small mt-1">₹{{ '{:,.0f}'.format(goal.current|default(0)) }} of ₹{{ '{:,.0f}'.format(goal.target|default(0)) }} saved</div>
+                </div>
+            {% else %}
+                <p class="text-muted">No savings goals yet. Create one to start tracking your milestones.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<div class="row gy-4 mt-4">
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Recent Activity</h5>
+                <span class="text-muted">Latest transactions and alerts</span>
+            </div>
+            <div class="row gx-3">
+                <div class="col-sm-6">
+                    <h6>Recent Income</h6>
+                    <ul class="activity-list">
+                        {% for income in recent_incomes|default([]) %}
+                            <li><span>{{ income.date.strftime('%b %d') }}</span><strong>{{ income.source }}</strong> ₹{{ '{:,.2f}'.format(income.amount) }}</li>
+                        {% else %}
+                            <li class="text-muted">No income recorded yet</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-sm-6">
+                    <h6>Recent Expenses</h6>
+                    <ul class="activity-list">
+                        {% for expense in recent_expenses|default([]) %}
+                            <li><span>{{ expense.date.strftime('%b %d') }}</span><strong>{{ expense.description }}</strong> ₹{{ '{:,.2f}'.format(expense.amount) }}</li>
+                        {% else %}
+                            <li class="text-muted">No expenses recorded yet</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    {% endblock %}
+{% block scripts %}
+<script>
+window.finChartData = {
+    months: {{ chart_months|default([])|tojson }},
+    income: {{ chart_income|default([])|tojson }},
+    expense: {{ chart_expense|default([])|tojson }},
+    trendLabels: {{ expense_trend|default([])|map(attribute=0)|list|tojson }},
+    trendValues: {{ expense_trend|default([])|map(attribute=1)|list|tojson }},
+    categoryLabels: {{ category_spend|default({})|dictsort|map(attribute=0)|list|tojson }},
+    categoryValues: {{ category_spend|default({})|dictsort|map(attribute=1)|list|tojson }},
+};
+</script>
+{% endblock %}

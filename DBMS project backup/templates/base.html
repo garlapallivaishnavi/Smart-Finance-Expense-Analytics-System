@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title|default('FinSight AI') }}</title>
+    <script>
+        document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if request.path in [url_for('auth.login'), url_for('auth.register')] %}auth-page{% endif %}">
+    <div class="app-shell">
+        {% if request.path not in [url_for('auth.login'), url_for('auth.register')] %}
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <h1>FinSight AI</h1>
+                    <p>Wealth & Finance</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link {% if request.path.startswith('/dashboard') or request.path == '/' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+                <a href="{{ url_for('income.income_list') }}" class="nav-link {% if request.path.startswith('/income') %}active{% endif %}"><i class="fa-solid fa-wallet"></i>Income</a>
+                <a href="{{ url_for('expense.expense_list') }}" class="nav-link {% if request.path.startswith('/expenses') %}active{% endif %}"><i class="fa-solid fa-receipt"></i>Expenses</a>
+                <a href="{{ url_for('budget.budget_list') }}" class="nav-link {% if request.path.startswith('/budgets') %}active{% endif %}"><i class="fa-solid fa-bullseye"></i>Budgets</a>
+                <a href="{{ url_for('savings.savings_list') }}" class="nav-link {% if request.path.startswith('/savings') %}active{% endif %}"><i class="fa-solid fa-piggy-bank"></i>Savings</a>
+                <a href="{{ url_for('reports.reports') }}" class="nav-link {% if request.path.startswith('/reports') %}active{% endif %}"><i class="fa-solid fa-file-lines"></i>Reports</a>
+                <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.path.startswith('/profile') %}active{% endif %}"><i class="fa-solid fa-user"></i>Profile</a>
+            </nav>
+        </aside>
+        {% endif %}
+        <main class="main-content">
+            {% if request.path not in [url_for('auth.login'), url_for('auth.register')] %}
+            <header class="header-bar">
+                <div class="header-left">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="dashboardSearch" type="text" placeholder="Search transactions, budgets, insights...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button id="themeToggle" class="btn btn-icon" title="Dark theme active" aria-label="Dark theme active"><i class="fa-solid fa-sun"></i></button>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-link logout-link ms-3">Logout</a>
+                </div>
+            </header>
+            {% else %}
+            <div class="auth-header text-center mb-4">
+                <button id="themeToggle" class="btn btn-icon" title="Dark theme active" aria-label="Dark theme active"><i class="fa-solid fa-sun"></i></button>
+            </div>
+            {% endif %}
+            <div class="page-content container-fluid">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

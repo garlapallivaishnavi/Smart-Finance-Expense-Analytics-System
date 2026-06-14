@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2>Reports Center</h2>
+        <p>Download curated financial summaries in CSV or PDF.</p>
+    </div>
+</div>
+<div class="row gy-4">
+    <div class="col-12 col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Export Reports</h5>
+            <div class="report-actions mt-4">
+                <a href="{{ url_for('reports.export_csv', type='income') }}" class="btn btn-outline-light me-2 mb-2">Income CSV</a>
+                <a href="{{ url_for('reports.export_pdf', type='income') }}" class="btn btn-outline-light me-2 mb-2">Income PDF</a>
+                <a href="{{ url_for('reports.export_csv', type='expense') }}" class="btn btn-outline-light me-2 mb-2">Expense CSV</a>
+                <a href="{{ url_for('reports.export_pdf', type='expense') }}" class="btn btn-outline-light me-2 mb-2">Expense PDF</a>
+                <a href="{{ url_for('reports.export_csv', type='budget') }}" class="btn btn-outline-light me-2 mb-2">Budget CSV</a>
+                <a href="{{ url_for('reports.export_pdf', type='budget') }}" class="btn btn-outline-light me-2 mb-2">Budget PDF</a>
+                <a href="{{ url_for('reports.export_csv', type='savings') }}" class="btn btn-outline-light me-2 mb-2">Savings CSV</a>
+                <a href="{{ url_for('reports.export_pdf', type='savings') }}" class="btn btn-outline-light me-2 mb-2">Savings PDF</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Latest Report Preview</h5>
+            <p class="text-muted mb-4">Review your most recent data snapshot across finances.</p>
+            <div class="report-summary">
+                <p><strong>Income records:</strong> {{ incomes|length }}</p>
+                <p><strong>Expense records:</strong> {{ expenses|length }}</p>
+                <p><strong>Budgets:</strong> {{ budgets|length }}</p>
+                <p><strong>Savings goals:</strong> {{ goals|length }}</p>
+            </div>
+            <div class="mt-4">
+                {% for notification in notifications %}
+                    <div class="alert alert-{{ notification.status }} mb-3" role="alert">
+                        {{ notification.message }}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No recent alerts yet. Your report exports are ready when data is available.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

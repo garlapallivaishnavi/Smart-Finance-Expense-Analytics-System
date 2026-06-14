@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-panel">
+    <div class="auth-card glass-card">
+        <div class="auth-heading">
+            <h2>Sign in to FinSight AI</h2>
+            <p>Securely manage your finances and monitor your wealth.</p>
+        </div>
+        <form method="POST" novalidate>
+            <div class="form-group mb-3">
+                <label>Email</label>
+                <input name="email" type="email" class="form-control form-control-dark" placeholder="demo@finsight.ai" required>
+            </div>
+            <div class="form-group mb-4">
+                <label>Password</label>
+                <input name="password" type="password" class="form-control form-control-dark" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-gradient w-100">Login</button>
+        </form>
+        <p class="auth-footer mt-4">New to FinSight? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+</div>
+{% endblock %}

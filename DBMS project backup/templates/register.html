@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-panel">
+    <div class="auth-card glass-card">
+        <div class="auth-heading">
+            <h2>Create your FinSight account</h2>
+            <p>Start building smarter money habits today.</p>
+        </div>
+        <form method="POST" novalidate>
+            <div class="form-group mb-3">
+                <label>Name</label>
+                <input name="name" type="text" class="form-control form-control-dark" placeholder="Your name" required>
+            </div>
+            <div class="form-group mb-3">
+                <label>Email</label>
+                <input name="email" type="email" class="form-control form-control-dark" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group mb-3">
+                <label>Password</label>
+                <input name="password" type="password" class="form-control form-control-dark" placeholder="Create a strong password" required>
+            </div>
+            <div class="form-group mb-4">
+                <label>Confirm Password</label>
+                <input name="confirm_password" type="password" class="form-control form-control-dark" placeholder="Confirm password" required>
+            </div>
+            <button type="submit" class="btn btn-gradient w-100">Register</button>
+        </form>
+        <p class="auth-footer mt-4">Already registered? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

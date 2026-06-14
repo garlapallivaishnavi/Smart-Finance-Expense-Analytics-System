@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2>Income Management</h2>
+        <p>Add new income sources and review earnings history.</p>
+    </div>
+</div>
+<div class="row gy-4">
+    <div class="col-12 col-xl-5">
+        <div class="glass-card p-4">
+            <h5>Add Income</h5>
+            <form method="POST" class="mt-3">
+                <div class="mb-3">
+                    <label>Source</label>
+                    <input name="source" type="text" class="form-control form-control-dark" placeholder="Salary, Freelance, Investment" required>
+                </div>
+                <div class="mb-3">
+                    <label>Amount</label>
+                    <input name="amount" type="number" step="0.01" class="form-control form-control-dark" placeholder="0.00" required>
+                </div>
+                <div class="mb-3">
+                    <label>Date</label>
+                    <input name="date" type="date" class="form-control form-control-dark" required>
+                </div>
+                <div class="mb-3">
+                    <label>Notes</label>
+                    <textarea name="notes" class="form-control form-control-dark" rows="3" placeholder="Optional notes"></textarea>
+                </div>
+                <button type="submit" class="btn btn-gradient">Save Income</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-12 col-xl-7">
+        <div class="glass-card p-4">
+            <h5>Income History</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Notes</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for income in incomes %}
+                        <tr>
+                            <td>{{ income.source }}</td>
+                            <td>₹{{ '{:,.2f}'.format(income.amount) }}</td>
+                            <td>{{ income.date.strftime('%b %d, %Y') }}</td>
+                            <td>{{ income.notes or '—' }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('income.edit_income', income_id=income.income_id) }}" class="btn btn-sm btn-outline-light me-2">Edit</a>
+                                <a href="{{ url_for('income.delete_income', income_id=income.income_id) }}" class="btn btn-sm btn-danger">Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No income recorded yet. Add an income source to build your dashboard.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
